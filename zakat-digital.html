@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Zakat Digital — Kalkulator Zakat Modern</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<style>
+/* =====================================================
+   RESET & ROOT
+   ===================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --em-900:#064e3b; --em-800:#065f46; --em-700:#047857;
+  --em-600:#059669; --em-500:#10b981; --em-400:#34d399;
+  --em-200:#a7f3d0; --em-100:#d1fae5; --em-50:#ecfdf5;
+
+  --am-800:#92400e; --am-700:#b45309; --am-600:#d97706;
+  --am-500:#f59e0b; --am-300:#fcd34d; --am-100:#fef3c7; --am-50:#fffbeb;
+
+  --tl-800:#134e4a; --tl-700:#0f766e; --tl-600:#0d9488;
+  --tl-500:#14b8a6; --tl-400:#2dd4bf; --tl-100:#ccfbf1; --tl-50:#f0fdfa;
+
+  --white:#fff; --gray-50:#f8fafc; --gray-100:#f1f5f9;
+  --gray-200:#e2e8f0; --gray-300:#cbd5e1; --gray-400:#94a3b8;
+  --gray-500:#64748b; --gray-600:#475569; --gray-700:#334155;
+  --gray-800:#1e293b; --gray-900:#0f172a;
+
+  --font-d:'DM Serif Display',Georgia,serif;
+  --font-b:'DM Sans',system-ui,sans-serif;
+
+  --sh-sm:0 2px 8px rgba(0,0,0,.06);
+  --sh-md:0 4px 20px rgba(0,0,0,.08);
+  --sh-lg:0 8px 40px rgba(0,0,0,.10);
+  --sh-em:0 8px 32px rgba(5,150,105,.20);
+  --sh-am:0 8px 32px rgba(217,119,6,.18);
+  --sh-tl:0 8px 32px rgba(13,148,136,.18);
+
+  --r-sm:8px; --r-md:14px; --r-lg:20px; --r-xl:28px; --r-2xl:36px;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+
+html { scroll-behavior:smooth; }
+body {
+  font-family:var(--font-b);
+  background:var(--gray-50);
+  color:var(--gray-800);
+  line-height:1.6;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* =====================================================
+   PAGE SYSTEM
+   ===================================================== */
+.page {
+  min-height:100vh;
+  position:absolute; inset:0;
+  opacity:0; pointer-events:none;
+  transform:translateY(20px);
+  transition:opacity .28s var(--ease), transform .28s var(--ease);
+  will-change:opacity,transform;
+}
+.page-active {
+  opacity:1; pointer-events:auto;
+  transform:translateY(0);
+  position:relative;
+}
+@keyframes slideUp {
+  from{opacity:0;transform:translateY(36px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeD {
+  from{opacity:0;transform:translateY(-10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes cardIn {
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes blink {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.4;transform:scale(.75)}
+}
+@keyframes orbF1 {
+  0%,100%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(28px,18px) scale(1.05)}
+}
+@keyframes orbF2 {
+  0%,100%{transform:translate(0,0)}
+  50%{transform:translate(-18px,14px)}
+}
+@keyframes orbF3 {
+  0%,100%{transform:translate(0,0)}
+  50%{transform:translate(14px,-18px)}
+}
+@keyframes resultPop {
+  from{opacity:0;transform:scale(.97) translateY(8px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+@keyframes toastIn {
+  from{opacity:0;transform:translateX(-50%) translateY(60px)}
+  to{opacity:1;transform:translateX(-50%) translateY(0)}
+}
+
+/* =====================================================
+   HOME — BACKGROUND
+   ===================================================== */
+.home-bg {
+  position:fixed; inset:0; z-index:0;
+  overflow:hidden; pointer-events:none;
+}
+.orb {
+  position:absolute; border-radius:50%;
+  filter:blur(80px); opacity:.32;
+}
+.orb1 {
+  width:520px;height:520px;
+  background:radial-gradient(circle,var(--em-400),transparent 70%);
+  top:-160px;left:-100px;
+  animation:orbF1 13s ease-in-out infinite;
+}
+.orb2 {
+  width:400px;height:400px;
+  background:radial-gradient(circle,var(--am-500),transparent 70%);
+  bottom:-100px;right:-80px;opacity:.18;
+  animation:orbF2 16s ease-in-out infinite;
+}
+.orb3 {
+  width:300px;height:300px;
+  background:radial-gradient(circle,var(--tl-500),transparent 70%);
+  top:45%;left:60%;opacity:.16;
+  animation:orbF3 19s ease-in-out infinite;
+}
+.home-grid {
+  position:absolute; inset:0;
+  background-image:radial-gradient(circle,var(--gray-300) 1px,transparent 1px);
+  background-size:36px 36px; opacity:.38;
+}
+
+/* ---- SILUET MASJID ----
+   mosque.png sudah diproses: background transparan, siluet hijau emerald.
+   Ditaruh fixed di bawah layar sebagai dekorasi halaman beranda.        */
+.mosque-silhouette {
+  position:fixed;
+  bottom:0; left:50%;
+  transform:translateX(-50%);
+  width:min(900px, 108vw);
+  height:auto;
+  pointer-events:none;
+  z-index:0;
+  opacity:0.18;           /* Cukup terlihat tapi tidak mengganggu konten */
+  animation:mosqueRise 1.4s 0.5s cubic-bezier(0,0,.2,1) both;
+  user-select:none;
+  /* Tidak perlu mix-blend-mode/filter karena PNG sudah transparan */
+}
+
+@keyframes mosqueRise {
+  from { opacity:0; transform:translateX(-50%) translateY(60px); }
+  to   { opacity:0.18; transform:translateX(-50%) translateY(0);  }
+}
+
+/* =====================================================
+   HOME — WRAPPER & NAV
+   ===================================================== */
+.home-wrap {
+  position:relative; z-index:1;
+  max-width:780px; margin:0 auto;
+  padding:0 1.25rem 10rem; /* padding bawah ekstra agar tidak tertutup siluet masjid */
+}
+.home-nav {
+  display:flex; align-items:center;
+  justify-content:space-between;
+  padding:1.5rem 0; gap:1rem; flex-wrap:wrap;
+}
+.nav-brand {
+  display:flex; align-items:center; gap:.625rem;
+}
+.nav-logo {
+  width:42px;height:42px;
+  background:linear-gradient(135deg,var(--em-700),var(--em-500));
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  padding:8px; box-shadow:var(--sh-em);
+}
+.nav-logo svg{width:100%;height:100%;}
+.nav-brand-text {
+  font-size:1.2rem;font-weight:700;
+  color:var(--gray-800);letter-spacing:-.02em;
+}
+.nav-brand-text em{font-style:normal;color:var(--em-600);}
+.nav-pill {
+  display:flex;align-items:center;gap:.5rem;
+  background:var(--white);
+  border:1.5px solid var(--em-100);
+  border-radius:100px;
+  padding:.4rem 1rem;
+  font-size:.78rem;color:var(--gray-600);
+  font-weight:500;box-shadow:var(--sh-sm);white-space:nowrap;
+}
+.live-dot {
+  width:8px;height:8px;
+  background:var(--em-500);border-radius:50%;
+  animation:blink 2s ease-in-out infinite;flex-shrink:0;
+}
+
+/* =====================================================
+   HOME — HERO
+   ===================================================== */
+.hero {
+  text-align:center;
+  padding:3.5rem 0 2.5rem;
+}
+.hero-badge {
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:var(--white);
+  border:1.5px solid var(--em-100);
+  border-radius:100px;padding:.4rem 1.1rem;
+  font-size:.78rem;font-weight:600;color:var(--em-700);
+  margin-bottom:1.5rem;box-shadow:var(--sh-sm);
+  animation:fadeD .6s var(--ease) both;
+}
+.hero-title {
+  font-family:var(--font-d);
+  font-size:clamp(2.2rem,6vw,3.4rem);
+  color:var(--gray-900);
+  line-height:1.15;letter-spacing:-.02em;
+  margin-bottom:1rem;
+  animation:fadeD .6s .1s var(--ease) both;
+}
+.hero-title em{font-style:italic;color:var(--em-600);}
+.hero-desc {
+  font-size:1rem;color:var(--gray-500);
+  max-width:480px;margin:0 auto 2rem;
+  line-height:1.75;
+  animation:fadeD .6s .2s var(--ease) both;
+}
+
+/* Live strip */
+.live-strip {
+  display:flex;align-items:center;
+  justify-content:center;flex-wrap:wrap;
+  gap:.5rem 1rem;
+  background:var(--white);
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--r-xl);
+  padding:1rem 1.5rem;
+  box-shadow:var(--sh-md);
+  max-width:600px;margin:0 auto;
+  animation:fadeD .6s .3s var(--ease) both;
+}
+.ls-item{display:flex;flex-direction:column;align-items:center;gap:.2rem;}
+.ls-label {
+  font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--gray-400);font-weight:600;
+}
+.ls-label i{margin-right:3px;color:var(--em-500);}
+.ls-val{font-size:1rem;font-weight:700;color:var(--gray-800);}
+.ls-sep{width:1px;height:36px;background:var(--gray-200);}
+.ls-status {
+  flex-direction:row !important;
+  gap:.4rem;font-size:.75rem;
+  color:var(--em-700);font-weight:500;
+  align-items:center;
+}
+.dot-sm {
+  width:6px;height:6px;background:var(--em-500);
+  border-radius:50%;animation:blink 2s ease-in-out infinite;
+}
+.refresh-btn {
+  background:var(--em-50);
+  border:1.5px solid var(--em-200);
+  border-radius:10px;color:var(--em-700);
+  width:36px;height:36px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:.85rem;
+  transition:background .15s,transform .2s var(--spring);
+}
+.refresh-btn:hover{background:var(--em-100);}
+.refresh-btn:active{transform:rotate(180deg);}
+
+/* =====================================================
+   HOME — ZAKAT CARDS
+   ===================================================== */
+.section-eye {
+  font-size:.75rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;
+  color:var(--gray-400);text-align:center;
+  margin:2rem 0 1.25rem;
+  animation:fadeD .6s .35s var(--ease) both;
+}
+.cards-grid {
+  display:flex;flex-direction:column;gap:1rem;
+}
+.z-card {
+  display:grid;
+  grid-template-columns:auto 1fr auto auto;
+  align-items:center;gap:1.25rem;
+  background:var(--white);
+  border:1.5px solid var(--gray-100);
+  border-radius:var(--r-xl);
+  padding:1.375rem 1.5rem;
+  cursor:pointer;text-align:left;
+  box-shadow:var(--sh-sm);
+  transition:transform .25s var(--spring),box-shadow .25s var(--ease),border-color .15s;
+  width:100%;
+  opacity:0;animation:cardIn .5s var(--ease) forwards;
+}
+.z-card:nth-child(1){animation-delay:.4s;}
+.z-card:nth-child(2){animation-delay:.5s;}
+.z-card:nth-child(3){animation-delay:.6s;}
+.z-card:hover{transform:translateY(-3px);box-shadow:var(--sh-lg);}
+.z-card:active{transform:translateY(0) scale(.99);}
+.z-card[data-goto="penghasilan"]:hover{border-color:var(--em-200);box-shadow:var(--sh-em);}
+.z-card[data-goto="maal"]:hover{border-color:var(--am-100);box-shadow:var(--sh-am);}
+.z-card[data-goto="fitrah"]:hover{border-color:var(--tl-100);box-shadow:var(--sh-tl);}
+
+.z-icon {
+  width:54px;height:54px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;flex-shrink:0;
+  transition:transform .25s var(--spring);
+}
+.z-card:hover .z-icon{transform:scale(1.1) rotate(-4deg);}
+.z-icon-g{background:var(--em-50);color:var(--em-700);}
+.z-icon-a{background:var(--am-50);color:var(--am-700);}
+.z-icon-t{background:var(--tl-50);color:var(--tl-700);}
+
+.z-body{flex:1;min-width:0;}
+.z-title{font-size:1.05rem;font-weight:700;color:var(--gray-800);margin-bottom:.25rem;}
+.z-desc{font-size:.82rem;color:var(--gray-400);line-height:1.5;}
+
+.z-rate {
+  font-size:.78rem;font-weight:700;
+  padding:.3rem .7rem;border-radius:100px;
+  flex-shrink:0;white-space:nowrap;
+  background:var(--em-50);color:var(--em-700);border:1px solid var(--em-100);
+}
+.z-rate-a{background:var(--am-50);color:var(--am-700);border-color:var(--am-100);}
+.z-rate-t{background:var(--tl-50);color:var(--tl-700);border-color:var(--tl-100);}
+
+.z-arr {
+  width:36px;height:36px;background:var(--gray-100);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  color:var(--gray-400);font-size:.85rem;flex-shrink:0;
+  transition:background .15s,color .15s,transform .25s var(--spring);
+}
+.z-card:hover .z-arr{transform:translateX(3px);}
+.z-card[data-goto="penghasilan"]:hover .z-arr{background:var(--em-600);color:var(--white);}
+.z-card[data-goto="maal"]:hover .z-arr{background:var(--am-600);color:var(--white);}
+.z-card[data-goto="fitrah"]:hover .z-arr{background:var(--tl-600);color:var(--white);}
+
+.home-footer {
+  text-align:center;padding:2.5rem 0 0;
+  font-size:.78rem;color:var(--gray-400);
+  animation:fadeD .6s .7s var(--ease) both;
+}
+
+/* =====================================================
+   CALC PAGES — SHARED
+   ===================================================== */
+.calc-wrap {
+  max-width:560px;margin:0 auto;
+  padding:0 1.25rem 3rem;min-height:100vh;
+}
+.calc-header {
+  display:flex;align-items:center;
+  gap:1rem;padding:1.5rem 0 1.25rem;
+  margin-bottom:.25rem;
+}
+.calc-header-g{border-bottom:2px solid var(--em-100);}
+.calc-header-a{border-bottom:2px solid var(--am-100);}
+.calc-header-t{border-bottom:2px solid var(--tl-100);}
+
+.back-btn {
+  width:42px;height:42px;border-radius:12px;
+  border:1.5px solid var(--gray-200);
+  background:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--gray-600);font-size:.9rem;
+  flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,.05);
+  transition:background .15s,transform .2s var(--spring),border-color .15s;
+}
+.back-btn:hover{background:var(--gray-100);transform:translateX(-2px);}
+.back-btn:active{transform:scale(.93);}
+
+.ch-info{flex:1;}
+.ch-eye {
+  font-size:.68rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.1em;
+  color:var(--gray-400);margin-bottom:1px;
+}
+.ch-title{font-family:var(--font-d);font-size:1.5rem;color:var(--gray-900);line-height:1.2;}
+
+.ch-icon {
+  width:48px;height:48px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+}
+.ch-icon-g{background:var(--em-50);color:var(--em-700);}
+.ch-icon-a{background:var(--am-50);color:var(--am-700);}
+.ch-icon-t{background:var(--tl-50);color:var(--tl-700);}
+
+/* Mini gold bar */
+.gold-bar {
+  display:flex;align-items:center;flex-wrap:wrap;
+  gap:.4rem .75rem;
+  background:var(--em-50);
+  border:1px solid var(--em-100);
+  border-radius:var(--r-md);
+  padding:.65rem 1rem;
+  font-size:.8rem;color:var(--em-800);font-weight:500;
+  margin:.75rem 0 1rem;
+}
+.gold-bar i{color:var(--am-600);}
+.gold-bar strong{font-weight:700;}
+.gold-bar-sep{color:var(--em-200);}
+
+/* Calc card */
+.calc-card {
+  background:var(--white);
+  border-radius:var(--r-2xl);
+  border:1.5px solid var(--gray-100);
+  box-shadow:var(--sh-md);
+  padding:1.75rem;
+  display:flex;flex-direction:column;gap:1.375rem;
+  animation:slideUp .45s var(--spring) both;
+}
+
+/* Info box */
+.info-box {
+  display:flex;align-items:flex-start;gap:.75rem;
+  border-radius:var(--r-md);padding:.875rem 1rem;
+  font-size:.83rem;line-height:1.6;
+}
+.info-box i{font-size:.95rem;margin-top:1px;flex-shrink:0;}
+.info-box strong{font-weight:600;}
+.ib-g{background:var(--em-50);color:var(--em-800);border:1px solid var(--em-100);}
+.ib-g i{color:var(--em-600);}
+.ib-a{background:var(--am-50);color:var(--am-800);border:1px solid var(--am-100);}
+.ib-a i{color:var(--am-600);}
+.ib-t{background:var(--tl-50);color:var(--tl-800);border:1px solid var(--tl-100);}
+.ib-t i{color:var(--tl-600);}
+
+/* Form group */
+.fg{display:flex;flex-direction:column;gap:.45rem;}
+.flabel{font-size:.83rem;font-weight:600;color:var(--gray-600);}
+.lopt{font-weight:400;color:var(--gray-400);font-style:italic;}
+.fhint{font-size:.74rem;color:var(--gray-400);margin-top:.2rem;}
+
+/* Input wrap */
+.iw {
+  display:flex;align-items:center;
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--r-md);overflow:hidden;
+  background:var(--gray-50);
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.iw:focus-within{
+  border-color:var(--em-500);
+  box-shadow:0 0 0 3px rgba(5,150,105,.12);
+  background:var(--white);
+}
+.iw-a:focus-within{border-color:var(--am-500);box-shadow:0 0 0 3px rgba(245,158,11,.12);}
+.iw-t:focus-within{border-color:var(--tl-500);box-shadow:0 0 0 3px rgba(13,148,136,.12);}
+
+.ipre {
+  padding:0 .9rem;font-size:.88rem;font-weight:700;
+  color:var(--gray-400);border-right:1.5px solid var(--gray-200);
+  min-height:52px;display:flex;align-items:center;
+  user-select:none;white-space:nowrap;
+  background:var(--gray-100);
+  transition:background .15s,color .15s;
+}
+.iw:focus-within .ipre{background:var(--em-50);color:var(--em-700);border-right-color:var(--em-200);}
+.iw-a:focus-within .ipre{background:var(--am-50);color:var(--am-700);border-right-color:var(--am-100);}
+.iw-t:focus-within .ipre{background:var(--tl-50);color:var(--tl-700);border-right-color:var(--tl-100);}
+
+.finput {
+  flex:1;border:none;outline:none;
+  padding:.875rem 1rem;
+  font-size:1.05rem;font-family:var(--font-b);
+  font-weight:600;color:var(--gray-900);
+  background:transparent;min-width:0;
+}
+.finput::placeholder{color:var(--gray-300);font-weight:400;}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
+
+/* Haul checkbox */
+.haul-label {
+  display:flex;align-items:flex-start;gap:.875rem;
+  cursor:pointer;
+  background:var(--am-50);
+  border:1.5px solid var(--am-100);
+  border-radius:var(--r-md);
+  padding:1rem 1.125rem;
+  transition:background .15s,border-color .15s;
+}
+.haul-label:hover{background:var(--am-100);}
+.haul-label input[type="checkbox"]{display:none;}
+.haul-box {
+  width:22px;height:22px;
+  border:2px solid var(--am-300);
+  border-radius:6px;background:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:.7rem;color:var(--white);
+  transition:background .15s var(--spring),border-color .15s,transform .15s var(--spring);
+  margin-top:1px;
+}
+.haul-box i{opacity:0;transform:scale(0);transition:opacity .15s,transform .15s var(--spring);}
+.haul-label input:checked ~ .haul-box{
+  background:var(--am-600);border-color:var(--am-600);transform:scale(1.05);
+}
+.haul-label input:checked ~ .haul-box i{opacity:1;transform:scale(1);}
+.haul-txt .hl{display:block;font-size:.88rem;font-weight:600;color:var(--am-800);}
+.haul-txt .hh{display:block;font-size:.74rem;color:var(--am-700);margin-top:2px;opacity:.75;}
+
+/* Tombol hitung */
+.btn-hitung {
+  width:100%;padding:1rem;border:none;
+  border-radius:var(--r-md);
+  font-family:var(--font-b);font-size:1rem;font-weight:700;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:.6rem;
+  letter-spacing:.02em;
+  background:linear-gradient(135deg,var(--em-600),var(--em-700));
+  color:var(--white);box-shadow:var(--sh-em);
+  transition:transform .15s var(--spring),box-shadow .15s,filter .15s;
+}
+.btn-hitung:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(5,150,105,.30);filter:brightness(1.05);}
+.btn-hitung:active{transform:translateY(1px) scale(.98);filter:brightness(.97);}
+.btn-a{background:linear-gradient(135deg,var(--am-500),var(--am-600));box-shadow:var(--sh-am);}
+.btn-a:hover{box-shadow:0 14px 40px rgba(217,119,6,.28);}
+.btn-t{background:linear-gradient(135deg,var(--tl-500),var(--tl-600));box-shadow:var(--sh-tl);}
+.btn-t:hover{box-shadow:0 14px 40px rgba(13,148,136,.28);}
+
+/* Result panel */
+.result-panel {
+  background:var(--em-50);
+  border:1.5px solid var(--em-100);
+  border-radius:var(--r-lg);
+  padding:1.25rem;
+  display:none;flex-direction:column;gap:.875rem;
+}
+.result-panel.vis{
+  display:flex;
+  animation:resultPop .35s var(--spring) both;
+}
+.result-panel-a{background:var(--am-50);border-color:var(--am-100);}
+.result-panel-t{background:var(--tl-50);border-color:var(--tl-100);}
+
+.rrows{display:flex;flex-direction:column;gap:.5rem;}
+.rrow{display:flex;align-items:center;justify-content:space-between;font-size:.86rem;color:var(--gray-500);}
+.rv{font-weight:600;color:var(--gray-700);}
+
+.rmain {
+  background:var(--white);
+  border:1.5px solid var(--em-100);
+  border-radius:var(--r-md);
+  padding:1rem 1.125rem;
+  display:flex;align-items:center;
+  justify-content:space-between;gap:.75rem;flex-wrap:wrap;
+}
+.rmain-a{border-color:var(--am-100);}
+.rmain-t{border-color:var(--tl-100);}
+.rmlabel{font-size:.83rem;font-weight:600;color:var(--gray-600);}
+.rmval{font-size:1.3rem;font-weight:700;color:var(--em-700);}
+.rmval-a{color:var(--am-700);}
+.rmval-t{color:var(--tl-700);}
+
+/* Status badge maal */
+.sbadge {
+  border-radius:var(--r-md);padding:.75rem 1rem;
+  font-size:.83rem;font-weight:600;
+  display:flex;align-items:flex-start;gap:.6rem;line-height:1.5;
+}
+.sb-ok{background:var(--em-50);color:var(--em-800);border:1px solid var(--em-100);}
+.sb-haul{background:var(--am-50);color:var(--am-800);border:1px solid var(--am-100);}
+.sb-no{background:var(--gray-100);color:var(--gray-600);border:1px solid var(--gray-200);}
+
+/* Stepper */
+.stepper {
+  display:flex;align-items:center;
+  background:var(--gray-50);
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--r-md);overflow:hidden;
+  transition:border-color .15s,box-shadow .15s;
+}
+.stepper:focus-within{border-color:var(--tl-500);box-shadow:0 0 0 3px rgba(13,148,136,.12);}
+.s-btn {
+  width:52px;height:52px;border:none;
+  background:var(--white);color:var(--gray-500);
+  font-size:.9rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s,color .15s,transform .15s var(--spring);
+}
+.s-btn:hover{background:var(--tl-50);color:var(--tl-700);}
+.s-btn:active{transform:scale(.88);}
+.s-disp {
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;
+  border-left:1.5px solid var(--gray-200);
+  border-right:1.5px solid var(--gray-200);
+}
+.s-num{font-size:1.5rem;font-weight:700;color:var(--gray-900);line-height:1;padding-top:.5rem;}
+.s-unit{font-size:.7rem;color:var(--gray-400);font-weight:500;padding-bottom:.5rem;}
+
+/* Beras preview */
+.beras-prev {
+  display:flex;align-items:center;justify-content:center;
+  gap:.75rem;
+  background:var(--tl-50);border:1px solid var(--tl-100);
+  border-radius:var(--r-md);padding:1rem;flex-wrap:wrap;
+}
+.bp-item{display:flex;flex-direction:column;align-items:center;gap:.1rem;}
+.bp-num{font-size:1rem;font-weight:700;color:var(--tl-700);}
+.bp-lbl{font-size:.68rem;color:var(--tl-600);font-weight:500;}
+.bp-op{color:var(--tl-400);font-size:.75rem;}
+
+/* Reset btn */
+.btn-reset-sm {
+  align-self:flex-end;
+  background:transparent;
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--r-sm);
+  padding:.4rem .875rem;
+  font-size:.78rem;font-weight:600;
+  color:var(--gray-400);cursor:pointer;
+  display:flex;align-items:center;gap:.4rem;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.btn-reset-sm:hover{background:var(--gray-100);color:var(--gray-600);border-color:var(--gray-300);}
+
+/* =====================================================
+   TOAST
+   ===================================================== */
+.toast {
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(60px);
+  background:var(--gray-900);color:var(--white);
+  padding:.75rem 1.25rem;border-radius:100px;
+  font-size:.83rem;font-weight:500;
+  display:flex;align-items:center;gap:.5rem;
+  box-shadow:0 20px 60px rgba(0,0,0,.12);
+  z-index:9999;white-space:nowrap;
+  opacity:0;
+  transition:opacity .25s var(--ease),transform .28s var(--spring);
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.success i{color:var(--em-400);}
+.toast.error i{color:#f87171;}
+.toast.info i{color:#60a5fa;}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media(max-width:480px){
+  .hero{padding:2rem 0 1.5rem;}
+  .ls-sep{display:none;}
+  .calc-card{padding:1.25rem;}
+  .rmain{flex-direction:column;align-items:flex-start;}
+  .rmval{font-size:1.15rem;}
+  .toast{white-space:normal;text-align:center;width:calc(100% - 2rem);}
+  .z-card{grid-template-columns:auto 1fr auto;}
+  .z-rate{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ========================================================
+     HALAMAN BERANDA
+     ======================================================== -->
+<div id="page-home" class="page page-active">
+  <div class="home-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="home-grid"></div>
+    <!-- Siluet masjid dekoratif — pastikan 2.png ada di folder yang sama -->
+    <img src="mosque.png" alt="" class="mosque-silhouette" aria-hidden="true" />
+  </div>
+
+  <div class="home-wrap">
+    <!-- Navbar -->
+    <nav class="home-nav">
+      <div class="nav-brand">
+        <div class="nav-logo">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 4C9.373 4 4 9.373 4 16s5.373 12 12 12c3.539 0 6.741-1.461 9.045-3.842-1.124.282-2.302.434-3.517.434C15.238 24.592 10.14 19.494 10.14 13.204c0-2.607.884-5.008 2.386-7.924C13.634 4.46 14.765 4 16 4Z" fill="white"/>
+            <circle cx="24" cy="8" r="2" fill="white" opacity=".7"/>
+            <circle cx="27" cy="5" r="1.2" fill="white" opacity=".5"/>
+          </svg>
+        </div>
+        <span class="nav-brand-text">Zakat<em>Digital</em></span>
+      </div>
+      <div class="nav-pill">
+        <span class="live-dot"></span>
+        <span id="navGoldText">Memuat harga emas...</span>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">
+        <i class="fas fa-star-and-crescent"></i>
+        <span>Platform Zakat Digital Terpercaya</span>
+      </div>
+      <h1 class="hero-title">Tunaikan Zakat<br/><em>dengan Mudah</em></h1>
+      <p class="hero-desc">Hitung zakat Anda secara akurat dengan nisab berbasis harga emas real-time. Tersedia untuk Penghasilan, Maal, dan Fitrah.</p>
+
+      <!-- Live strip -->
+      <div class="live-strip">
+        <div class="ls-item">
+          <span class="ls-label"><i class="fas fa-coins"></i>Harga Emas / gram</span>
+          <span class="ls-val" id="homeGold">Rp --</span>
+        </div>
+        <div class="ls-sep"></div>
+        <div class="ls-item">
+          <span class="ls-label"><i class="fas fa-scale-balanced"></i>Nisab (85gr)</span>
+          <span class="ls-val" id="homeNisab">Rp --</span>
+        </div>
+        <div class="ls-sep"></div>
+        <div class="ls-item ls-status">
+          <span class="dot-sm"></span>
+          <span id="homeStatus">Memuat...</span>
+        </div>
+        <button class="refresh-btn" id="btnRefresh" title="Refresh harga emas">
+          <i class="fas fa-rotate-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- Pilihan Zakat -->
+    <p class="section-eye">Pilih Jenis Zakat</p>
+    <div class="cards-grid">
+      <button class="z-card" data-goto="penghasilan">
+        <div class="z-icon z-icon-g"><i class="fas fa-wallet"></i></div>
+        <div class="z-body">
+          <div class="z-title">Zakat Penghasilan</div>
+          <div class="z-desc">Hitung zakat dari gaji &amp; pendapatan bulanan Anda sebesar 2,5%.</div>
+        </div>
+        <div class="z-rate">2,5%</div>
+        <div class="z-arr"><i class="fas fa-arrow-right"></i></div>
+      </button>
+
+      <button class="z-card" data-goto="maal">
+        <div class="z-icon z-icon-a"><i class="fas fa-landmark"></i></div>
+        <div class="z-body">
+          <div class="z-title">Zakat Maal</div>
+          <div class="z-desc">Zakat atas harta &amp; kekayaan yang telah mencapai nisab dan haul.</div>
+        </div>
+        <div class="z-rate z-rate-a">85gr</div>
+        <div class="z-arr"><i class="fas fa-arrow-right"></i></div>
+      </button>
+
+      <button class="z-card" data-goto="fitrah">
+        <div class="z-icon z-icon-t"><i class="fas fa-hand-holding-heart"></i></div>
+        <div class="z-body">
+          <div class="z-title">Zakat Fitrah</div>
+          <div class="z-desc">Hitung zakat jiwa di bulan Ramadan per kepala keluarga.</div>
+        </div>
+        <div class="z-rate z-rate-t">2,5kg</div>
+        <div class="z-arr"><i class="fas fa-arrow-right"></i></div>
+      </button>
+    </div>
+
+    <footer class="home-footer">
+      <p>🌿 Zakat Digital &copy; <span id="tahun"></span> &nbsp;·&nbsp; Semua perhitungan bersifat estimasi. Konsultasikan dengan lembaga zakat terpercaya.</p>
+    </footer>
+  </div>
+</div>
+
+
+<!-- ========================================================
+     HALAMAN ZAKAT PENGHASILAN
+     ======================================================== -->
+<div id="page-penghasilan" class="page">
+  <div class="calc-wrap">
+    <header class="calc-header calc-header-g">
+      <button class="back-btn" data-goto="home"><i class="fas fa-arrow-left"></i></button>
+      <div class="ch-info">
+        <p class="ch-eye">Kalkulator</p>
+        <h2 class="ch-title">Zakat Penghasilan</h2>
+      </div>
+      <div class="ch-icon ch-icon-g"><i class="fas fa-wallet"></i></div>
+    </header>
+
+    <div class="gold-bar">
+      <i class="fas fa-coins"></i>
+      <span>Harga Emas: <strong id="pgGold">Rp --</strong>/gr</span>
+      <span class="gold-bar-sep">|</span>
+      <span>Nisab: <strong id="pgNisab">Rp --</strong></span>
+    </div>
+
+    <div class="calc-card">
+      <div class="info-box ib-g">
+        <i class="fas fa-circle-info"></i>
+        <p>Zakat penghasilan dihitung <strong>2,5%</strong> dari total pendapatan kotor per bulan, tanpa potongan apapun.</p>
+      </div>
+
+      <div class="fg">
+        <label class="flabel" for="incMain">Gaji / Penghasilan Utama</label>
+        <div class="iw">
+          <span class="ipre">Rp</span>
+          <input type="text" id="incMain" class="finput" placeholder="5.000.000" inputmode="numeric" data-n="0" />
+        </div>
+      </div>
+
+      <div class="fg">
+        <label class="flabel" for="incExtra">Penghasilan Tambahan <span class="lopt">(opsional)</span></label>
+        <div class="iw">
+          <span class="ipre">Rp</span>
+          <input type="text" id="incExtra" class="finput" placeholder="0" inputmode="numeric" data-n="0" />
+        </div>
+      </div>
+
+      <button class="btn-hitung" id="btnHitungPg">
+        <i class="fas fa-calculator"></i> Hitung Zakat
+      </button>
+
+      <div class="result-panel" id="resPg">
+        <div class="rrows">
+          <div class="rrow"><span>Total Penghasilan</span><span id="rpgTotal" class="rv">Rp 0</span></div>
+          <div class="rrow"><span>Tarif Zakat</span><span class="rv">2,5%</span></div>
+        </div>
+        <div class="rmain">
+          <span class="rmlabel">Zakat yang Wajib Dibayar</span>
+          <span id="rpgZakat" class="rmval">Rp 0</span>
+        </div>
+        <button class="btn-reset-sm" id="btnResetPg"><i class="fas fa-rotate-left"></i> Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================
+     HALAMAN ZAKAT MAAL
+     ======================================================== -->
+<div id="page-maal" class="page">
+  <div class="calc-wrap">
+    <header class="calc-header calc-header-a">
+      <button class="back-btn" data-goto="home"><i class="fas fa-arrow-left"></i></button>
+      <div class="ch-info">
+        <p class="ch-eye">Kalkulator</p>
+        <h2 class="ch-title">Zakat Maal</h2>
+      </div>
+      <div class="ch-icon ch-icon-a"><i class="fas fa-landmark"></i></div>
+    </header>
+
+    <div class="gold-bar">
+      <i class="fas fa-coins"></i>
+      <span>Harga Emas: <strong id="maalGold">Rp --</strong>/gr</span>
+      <span class="gold-bar-sep">|</span>
+      <span>Nisab: <strong id="maalNisab">Rp --</strong></span>
+    </div>
+
+    <div class="calc-card">
+      <div class="info-box ib-a">
+        <i class="fas fa-circle-info"></i>
+        <p>Zakat Maal <strong>2,5%</strong> dari harta bersih jika telah mencapai <strong>nisab (85gr emas)</strong> dan disimpan selama <strong>1 tahun (haul)</strong>.</p>
+      </div>
+
+      <div class="fg">
+        <label class="flabel" for="maalHarta">Total Harta (Tabungan, Emas, Investasi)</label>
+        <div class="iw iw-a">
+          <span class="ipre">Rp</span>
+          <input type="text" id="maalHarta" class="finput" placeholder="50.000.000" inputmode="numeric" data-n="0" />
+        </div>
+      </div>
+
+      <div class="fg">
+        <label class="flabel" for="maalUtang">Total Utang <span class="lopt">(opsional)</span></label>
+        <div class="iw iw-a">
+          <span class="ipre">Rp</span>
+          <input type="text" id="maalUtang" class="finput" placeholder="0" inputmode="numeric" data-n="0" />
+        </div>
+      </div>
+
+      <label class="haul-label">
+        <input type="checkbox" id="haulCheck" />
+        <span class="haul-box"><i class="fas fa-check"></i></span>
+        <div class="haul-txt">
+          <span class="hl">Sudah mencapai haul (1 tahun)</span>
+          <span class="hh">Harta telah dimiliki &amp; disimpan minimal 1 tahun hijriah</span>
+        </div>
+      </label>
+
+      <button class="btn-hitung btn-a" id="btnHitungMaal">
+        <i class="fas fa-calculator"></i> Hitung Zakat
+      </button>
+
+      <div class="result-panel result-panel-a" id="resMaal">
+        <div class="rrows">
+          <div class="rrow"><span>Harta Bersih</span><span id="rmBersih" class="rv">Rp 0</span></div>
+          <div class="rrow"><span>Nisab (85gr emas)</span><span id="rmNisab" class="rv">Rp --</span></div>
+        </div>
+        <div class="sbadge" id="maalBadge"></div>
+        <div class="rmain rmain-a" id="maalZakatBox">
+          <span class="rmlabel">Zakat yang Wajib Dibayar (2,5%)</span>
+          <span id="rmZakat" class="rmval rmval-a">Rp 0</span>
+        </div>
+        <button class="btn-reset-sm" id="btnResetMaal"><i class="fas fa-rotate-left"></i> Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================
+     HALAMAN ZAKAT FITRAH
+     ======================================================== -->
+<div id="page-fitrah" class="page">
+  <div class="calc-wrap">
+    <header class="calc-header calc-header-t">
+      <button class="back-btn" data-goto="home"><i class="fas fa-arrow-left"></i></button>
+      <div class="ch-info">
+        <p class="ch-eye">Kalkulator</p>
+        <h2 class="ch-title">Zakat Fitrah</h2>
+      </div>
+      <div class="ch-icon ch-icon-t"><i class="fas fa-hand-holding-heart"></i></div>
+    </header>
+
+    <div class="calc-card">
+      <div class="info-box ib-t">
+        <i class="fas fa-circle-info"></i>
+        <p>Zakat Fitrah wajib dikeluarkan setiap jiwa di bulan Ramadan sebesar <strong>2,5 kg beras</strong> atau senilai uangnya.</p>
+      </div>
+
+      <div class="fg">
+        <label class="flabel">Jumlah Jiwa / Anggota Keluarga</label>
+        <div class="stepper" id="stepperWrap">
+          <button class="s-btn" id="btnMinus"><i class="fas fa-minus"></i></button>
+          <div class="s-disp">
+            <span class="s-num" id="jiwaVal">1</span>
+            <span class="s-unit">jiwa</span>
+          </div>
+          <button class="s-btn" id="btnPlus"><i class="fas fa-plus"></i></button>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label class="flabel" for="berasHarga">Harga Beras per Kilogram</label>
+        <div class="iw iw-t">
+          <span class="ipre">Rp</span>
+          <input type="text" id="berasHarga" class="finput" value="14.000" inputmode="numeric" data-n="14000" />
+        </div>
+        <p class="fhint">* Sesuaikan dengan harga beras di daerah Anda</p>
+      </div>
+
+      <!-- Preview beras -->
+      <div class="beras-prev">
+        <div class="bp-item"><span class="bp-num">2,5 kg</span><span class="bp-lbl">per jiwa</span></div>
+        <i class="fas fa-times bp-op"></i>
+        <div class="bp-item"><span class="bp-num" id="prevJiwa">1</span><span class="bp-lbl">jiwa</span></div>
+        <i class="fas fa-equals bp-op"></i>
+        <div class="bp-item"><span class="bp-num" id="prevTotal">2,5 kg</span><span class="bp-lbl">total beras</span></div>
+      </div>
+
+      <button class="btn-hitung btn-t" id="btnHitungFt">
+        <i class="fas fa-calculator"></i> Hitung Zakat
+      </button>
+
+      <div class="result-panel result-panel-t" id="resFt">
+        <div class="rrows">
+          <div class="rrow"><span>Jumlah Jiwa</span><span id="rftJiwa" class="rv">1 jiwa</span></div>
+          <div class="rrow"><span>Total Beras</span><span id="rftBeras" class="rv">2,5 kg</span></div>
+          <div class="rrow"><span>Harga Beras / kg</span><span id="rftHarga" class="rv">Rp 14.000</span></div>
+        </div>
+        <div class="rmain rmain-t">
+          <span class="rmlabel">Total Nilai Zakat Fitrah</span>
+          <span id="rftZakat" class="rmval rmval-t">Rp 0</span>
+        </div>
+        <button class="btn-reset-sm" id="btnResetFt"><i class="fas fa-rotate-left"></i> Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toastBox"></div>
+
+<script>
+'use strict';
+
+/* ---- KONSTANTA ---- */
+const NISAB_GRAM   = 85;
+const BERAS_JIWA   = 2.5;
+const ZAKAT_RATE   = 0.025;
+const FALLBACK_EMAS = 1_650_000; // Harga estimasi fallback
+
+/* ---- STATE ---- */
+let G = {
+  gold: FALLBACK_EMAS,
+  nisab: FALLBACK_EMAS * NISAB_GRAM,
+  jiwa: 1,
+  page: 'home'
+};
+
+/* ---- FORMAT RUPIAH ---- */
+const fmt  = n => (Math.floor(+n||0)).toLocaleString('id-ID');
+const fmtRp = n => 'Rp ' + fmt(n);
+const parse = s => parseInt(String(s||'').replace(/\D/g,''),10)||0;
+const $  = id => document.getElementById(id);
+const set = (id,v) => { const e=$(id); if(e) e.textContent=v; };
+
+/* ---- RUPIAH INPUT AUTO-FORMAT ---- */
+function setupRupiah() {
+  document.querySelectorAll('.finput').forEach(inp => {
+    inp.addEventListener('input', function() {
+      const pos  = this.selectionStart;
+      const prev = this.value.length;
+      const num  = parse(this.value);
+      this.value     = num > 0 ? fmt(num) : '';
+      this.dataset.n = num;
+      const diff = this.value.length - prev;
+      try { this.setSelectionRange(pos+diff, pos+diff); } catch(_){}
+      /* live recalc jika panel sudah visible */
+      if(this.id==='incMain'||this.id==='incExtra') liveCalcPg();
+      if(this.id==='maalHarta'||this.id==='maalUtang') liveCalcMaal();
+      if(this.id==='berasHarga') updateBerasPreview();
+    });
+    // Format nilai awal
+    const n = parse(inp.value);
+    if(n > 0){ inp.value = fmt(n); inp.dataset.n = n; }
+  });
+}
+
+/* ---- ROUTER ---- */
+function goTo(id) {
+  if(id === G.page) return;
+  const prev = $('page-'+G.page);
+  const next = $('page-'+id);
+  if(!next) return;
+  prev.classList.remove('page-active');
+  next.classList.add('page-active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  G.page = id;
+  updatePriceUI();
+}
+
+function setupRouter() {
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.addEventListener('click', () => goTo(el.dataset.goto));
+  });
+}
+
+/* ---- FETCH HARGA EMAS ---- */
+/*
+ * [API DINONAKTIFKAN SEMENTARA]
+ * Fungsi fetchGoldPrice() akan dipasang kembali saat API tersedia.
+ * Saat ini menggunakan harga estimasi fallback.
+ *
+ * async function fetchGoldPrice(showMsg=false) {
+ *   try {
+ *     const r = await fetch('https://api.frankfurter.app/latest?from=XAU&to=IDR');
+ *     const d = await r.json();
+ *     const perGram = Math.round(d.rates.IDR / 31.1035);
+ *     G.gold  = perGram;
+ *     G.nisab = perGram * NISAB_GRAM;
+ *     localStorage.setItem('cachedGold', perGram);
+ *     localStorage.setItem('cachedTime', Date.now());
+ *     updatePriceUI();
+ *     if(showMsg) showToast('Harga emas diperbarui','success');
+ *   } catch(e) {
+ *     console.warn('Fetch emas gagal:', e);
+ *     useCache();
+ *   }
+ * }
+ * function useCache() {
+ *   const c = localStorage.getItem('cachedGold');
+ *   if(c && !isNaN(+c)) {
+ *     G.gold  = +c;
+ *     G.nisab = G.gold * NISAB_GRAM;
+ *   }
+ *   updatePriceUI();
+ * }
+ */
+
+/* Inisialisasi dengan harga estimasi */
+function initGold() {
+  /* Gunakan cache jika tersedia */
+  const cached = localStorage.getItem('cachedGold');
+  if(cached && !isNaN(+cached)) {
+    G.gold  = +cached;
+    G.nisab = G.gold * NISAB_GRAM;
+  } else {
+    G.gold  = FALLBACK_EMAS;
+    G.nisab = FALLBACK_EMAS * NISAB_GRAM;
+  }
+  updatePriceUI();
+  set('homeStatus','Harga estimasi (API segera hadir)');
+}
+
+function updatePriceUI() {
+  set('navGoldText',  'Emas: ' + fmtRp(G.gold) + '/gr');
+  set('homeGold',  fmtRp(G.gold));
+  set('homeNisab', fmtRp(G.nisab));
+  set('pgGold',    fmtRp(G.gold));
+  set('pgNisab',   fmtRp(G.nisab));
+  set('maalGold',  fmtRp(G.gold));
+  set('maalNisab', fmtRp(G.nisab));
+  set('rmNisab',   fmtRp(G.nisab));
+}
+
+/* ---- KALKULATOR PENGHASILAN ---- */
+function liveCalcPg() {
+  const panel = $('resPg');
+  if(panel && panel.classList.contains('vis')) hitungPg(false);
+}
+function hitungPg(show=true) {
+  const main  = parse($('incMain').dataset.n);
+  const extra = parse($('incExtra').dataset.n);
+  const total = main + extra;
+  const zakat = total * ZAKAT_RATE;
+  set('rpgTotal', fmtRp(total));
+  set('rpgZakat', fmtRp(zakat));
+  if(show) showPanel('resPg');
+}
+function resetPg() {
+  clearInp('incMain'); clearInp('incExtra');
+  hidePanel('resPg');
+}
+
+/* ---- KALKULATOR MAAL ---- */
+function liveCalcMaal() {
+  const panel = $('resMaal');
+  if(panel && panel.classList.contains('vis')) hitungMaal(false);
+}
+function hitungMaal(show=true) {
+  const harta  = parse($('maalHarta').dataset.n);
+  const utang  = parse($('maalUtang').dataset.n);
+  const isHaul = $('haulCheck').checked;
+  const bersih = Math.max(harta - utang, 0);
+  const nisab  = G.nisab;
+
+  set('rmBersih', fmtRp(bersih));
+  set('rmNisab',  fmtRp(nisab));
+
+  const badge = $('maalBadge');
+  const zBox  = $('maalZakatBox');
+
+  if(bersih >= nisab && isHaul) {
+    const z = bersih * ZAKAT_RATE;
+    set('rmZakat', fmtRp(z));
+    badge.className = 'sbadge sb-ok';
+    badge.innerHTML = `<i class="fas fa-circle-check"></i> Harta telah mencapai nisab &amp; haul. <strong>Zakat Maal wajib</strong> dikeluarkan sebesar <strong>${fmtRp(z)}</strong>.`;
+    zBox.style.display = 'flex';
+  } else if(bersih >= nisab && !isHaul) {
+    badge.className = 'sbadge sb-haul';
+    badge.innerHTML = `<i class="fas fa-hourglass-half"></i> Harta sudah mencapai nisab, namun <strong>belum mencapai haul (1 tahun)</strong>. Zakat belum wajib.`;
+    zBox.style.display = 'none';
+  } else {
+    const kurang = Math.max(nisab - bersih, 0);
+    badge.className = 'sbadge sb-no';
+    badge.innerHTML = `<i class="fas fa-circle-info"></i> Harta belum mencapai nisab. Masih kurang <strong>${fmtRp(kurang)}</strong>. Zakat Maal tidak wajib.`;
+    zBox.style.display = 'none';
+  }
+  if(show) showPanel('resMaal');
+}
+function resetMaal() {
+  clearInp('maalHarta'); clearInp('maalUtang');
+  $('haulCheck').checked = false;
+  hidePanel('resMaal');
+}
+
+/* ---- KALKULATOR FITRAH ---- */
+function updateBerasPreview() {
+  const j = G.jiwa;
+  const total = j * BERAS_JIWA;
+  set('jiwaVal',   j+'');
+  set('prevJiwa',  j+'');
+  set('prevTotal', total.toLocaleString('id-ID') + ' kg');
+}
+function hitungFitrah() {
+  const j   = G.jiwa;
+  const hrg = parse($('berasHarga').dataset.n) || 14000;
+  const tot = j * BERAS_JIWA;
+  const val = tot * hrg;
+  set('rftJiwa',  j + ' jiwa');
+  set('rftBeras', tot.toLocaleString('id-ID') + ' kg');
+  set('rftHarga', fmtRp(hrg) + '/kg');
+  set('rftZakat', fmtRp(val));
+  showPanel('resFt');
+}
+function resetFitrah() {
+  G.jiwa = 1;
+  updateBerasPreview();
+  const el = $('berasHarga');
+  if(el){ el.value = fmt(14000); el.dataset.n = 14000; }
+  hidePanel('resFt');
+}
+
+/* ---- STEPPER ---- */
+function setupStepper() {
+  $('btnMinus').addEventListener('click', () => {
+    if(G.jiwa > 1){ G.jiwa--; updateBerasPreview(); }
+    if($('resFt').classList.contains('vis')) hitungFitrah();
+  });
+  $('btnPlus').addEventListener('click', () => {
+    if(G.jiwa < 100){ G.jiwa++; updateBerasPreview(); }
+    if($('resFt').classList.contains('vis')) hitungFitrah();
+  });
+}
+
+/* ---- PANEL HELPERS ---- */
+function showPanel(id) {
+  const el = $(id);
+  if(!el) return;
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  el.classList.add('vis');
+}
+function hidePanel(id) {
+  const el = $(id);
+  if(el) el.classList.remove('vis');
+}
+function clearInp(id) {
+  const el = $(id);
+  if(!el) return;
+  el.value = ''; el.dataset.n = '0';
+}
+
+/* ---- TOAST ---- */
+function showToast(msg, type='info') {
+  const box = $('toastBox');
+  box.querySelectorAll('.toast').forEach(t=>t.remove());
+  const icons = {success:'fa-circle-check',error:'fa-triangle-exclamation',info:'fa-circle-info'};
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<i class="fas ${icons[type]||icons.info}"></i> ${msg}`;
+  box.appendChild(t);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+  setTimeout(()=>{
+    t.classList.remove('show');
+    setTimeout(()=>t.remove(), 400);
+  }, 3000);
+}
+
+/* ---- EVENT LISTENERS ---- */
+function setupEvents() {
+  $('btnHitungPg')?.addEventListener('click', ()=>hitungPg());
+  $('btnResetPg')?.addEventListener('click',  resetPg);
+
+  $('btnHitungMaal')?.addEventListener('click', ()=>hitungMaal());
+  $('btnResetMaal')?.addEventListener('click',  resetMaal);
+  $('haulCheck')?.addEventListener('change', ()=>{
+    if($('resMaal').classList.contains('vis')) hitungMaal(false);
+  });
+
+  $('btnHitungFt')?.addEventListener('click', hitungFitrah);
+  $('btnResetFt')?.addEventListener('click',  resetFitrah);
+
+  /* Refresh btn (akan aktif saat API tersedia) */
+  $('btnRefresh')?.addEventListener('click', ()=>{
+    showToast('API segera tersedia. Menggunakan harga estimasi.','info');
+  });
+
+  /* Tahun footer */
+  set('tahun', new Date().getFullYear());
+}
+
+/* ---- INIT ---- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  setupRouter();
+  setupRupiah();
+  setupStepper();
+  setupEvents();
+  updateBerasPreview();
+  initGold();
+});
+</script>
+</body>
+</html>
